@@ -8,6 +8,7 @@ from typing import Iterable
 
 from dotenv import load_dotenv
 from pydantic import ValidationError
+from pydash import omit
 from pymongo import ASCENDING, IndexModel, MongoClient
 from unidecode import unidecode
 
@@ -35,6 +36,16 @@ index_fields = [
     "gender",
     "number",
 ]
+
+
+def flatten_senses(senses: list[dict]) -> list[dict]:
+    flat_senses = []
+
+    for sense in senses:
+        flat_senses.append(omit(sense, "sense"))
+        flat_senses.extend(flatten_senses(sense.get("sense", [])))
+
+    return flat_senses
 
 
 def batched(iterable, n):
@@ -104,6 +115,7 @@ class ImportService:
                         "indexLetter": self._extract_index_letter(
                             entry["headword"]["lemma"]
                         ),
+                        "flatSenses": flatten_senses(entry.get("sense", [])),
                     }
                     for entry in batch
                     if ensure_valid(entry)

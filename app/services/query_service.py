@@ -8,6 +8,8 @@ from pymongo import MongoClient
 from app.models.entry import Entry, EntryList
 from app.models.query_summary import QuerySummary
 
+EXCLUDED_FIELDS = {"_id": False, "flatSenses": False}
+
 
 def build_lemma_query(lemma: str) -> dict:
     if pattern_match := re.match(r"^/([^/]+)/([imxs]*)?$", lemma):
@@ -85,7 +87,7 @@ class QueryService:
     ) -> EntryList:
         pipeline = [
             {"$match": build_query(term=term, **filters)},
-            {"$project": {"_id": False}},
+            {"$project": EXCLUDED_FIELDS},
             *item_pagination(page, results_per_page),
         ]
 
@@ -102,7 +104,7 @@ class QueryService:
 
         pipeline = [
             {"$match": build_query(term=term, **filters)},
-            {"$project": {"_id": False}},
+            {"$project": EXCLUDED_FIELDS},
             *(
                 []
                 if term is None
@@ -162,7 +164,7 @@ class QueryService:
         return next(self.entries.aggregate(pipeline))
 
     def fetch_lemma_display(self, lemma_id: str) -> Entry:
-        result = self.entries.find_one({"lexId": lemma_id}, projection={"_id": False})
+        result = self.entries.find_one({"lexId": lemma_id}, projection=EXCLUDED_FIELDS)
 
         if result is None:
             raise HTTPException(status_code=404, detail=f"Unknown id: {lemma_id!r}")

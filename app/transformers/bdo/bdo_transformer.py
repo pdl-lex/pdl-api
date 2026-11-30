@@ -5,7 +5,6 @@ from app.transformers.base_xml_transformer import (
     BaseXmlTransformer,
     assign_missing_sense_ids,
     extract_text,
-    flatten_senses,
     xpath,
 )
 from app.transformers.bdo.bdo_mixed_content import BdoMixedContentTransformer
@@ -107,7 +106,6 @@ class BdoXmlTransformer(BaseXmlTransformer):
     def postprocess(self, data, _element):
         data["xml:lang"] = "DE"
         assign_missing_sense_ids(data.get("sense", []), data.get("sourceId"))
-        data["flatSenses"] = flatten_senses(data.get("sense", []))
         data["nPos"] = POS_MAPPING.get(data.get("pos"))
 
         return data

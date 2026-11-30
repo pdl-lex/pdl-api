@@ -27,7 +27,7 @@ It supports the following fields, as specified in the Lexoterm-Lemma-Kopfdaten-M
 - Erste Bedeutung, Hauptbedeutung oder Anrisstext davon:
       def transform_sense, dort ggf. nur die erste ausgeben
 - Anzahl der vorhandenen Bedeutungen:
-      möglich über len(flat_senses)
+      möglich über die (verschachtelten) senses
 - Sachgruppe:
       nicht vorhanden, da DWDS keine Sachgruppen angibt
 - Liste weiterer vorhandener Rubriken, z.B.: Etymologie, Synonyme, Komposita, etc. (aber ohne deren Inhalte):

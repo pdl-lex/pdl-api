@@ -67,7 +67,6 @@ class Entry(BaseModel, GrammaticalFeatures):
         alias="indexLetter", min_length=1, max_length=1, default="#"
     )
     variants: list[str]
-    flat_senses: list[Sense] = Field(alias="flatSenses", default=[])
     etym: AnnotatedTextData | None = None
     sense: list[Sense] = []
     xml_lang: str = Field(alias="xml:lang")
