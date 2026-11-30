@@ -106,7 +106,11 @@ class BdoXmlTransformer(BaseXmlTransformer):
 
     def postprocess(self, data, _element):
         data["xml:lang"] = "DE"
-        assign_missing_sense_ids(data.get("sense", []), data.get("sourceId"))
+        data["meta"] = {
+            "source": data.pop("source"),
+            "sourceId": data.pop("sourceId"),
+        }
+        assign_missing_sense_ids(data.get("sense", []), data["meta"]["sourceId"])
         data["grammar"] = {
             "pos": grammatical_feature(data.pop("pos"), POS_MAPPING),
             "gender": grammatical_feature(data.pop("gender")),

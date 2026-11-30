@@ -50,6 +50,7 @@
     "gender": { "value": "M", "normalized": null },
     "number": { "value": null, "normalized": null }
   },
+  "meta": { "source": "bwb", "sourceId": "bwb__Wald" },
   "headword": {
     "lemma": "Wald",
     "index": 0
@@ -186,8 +187,6 @@
       "cit": []
     }
   ],
-  "source": "bwb",
-  "sourceId": "bwb__Wald",
   "variants": ["Woid"],
   "xml:lang": "DE"
 }

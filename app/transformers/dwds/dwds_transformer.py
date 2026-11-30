@@ -287,9 +287,14 @@ class DwdsXmlTransformer(BaseXmlTransformer):
     def postprocess(self, data, _element):
         """Enrich the transformed entry with corpus examples, grammar, and additional metadata."""
         data["xml:lang"] = "DE"
-        assign_missing_sense_ids(data.get("sense", []), data.get("sourceId"))
+        data["meta"] = {
+            "source": data.pop("source"),
+            "sourceId": data.pop("sourceId"),
+            "sourceUrl": self._build_source_url(data.get("headword", {})),
+            "originalSource": data.pop("originalSource"),
+        }
+        assign_missing_sense_ids(data.get("sense", []), data["meta"]["sourceId"])
         data["cit"] = self._extract_corpus_examples()
-        data["sourceUrl"] = self._build_source_url(data.get("headword", {}))
         data["grammar"] = {
             "pos": grammatical_feature(data.pop("pos")),
             "gender": grammatical_feature(data.pop("gender"), GENDER_MAPPING),

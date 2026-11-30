@@ -53,6 +53,14 @@ class Grammar(BaseModel):
     number: GrammaticalFeature = Field(default_factory=GrammaticalFeature)
 
 
+class EntryMeta(BaseModel):
+    source: Resource
+    source_id: str | None = Field(alias="sourceId", default=None)
+    source_url: str | None = Field(alias="sourceUrl", default=None)
+    original_source: str | None = Field(alias="originalSource", default=None)
+    retrieved_at: date | None = Field(alias="retrievedAt", default=None)
+
+
 class Headword(BaseModel):
     lemma: str
     index: int
@@ -62,11 +70,7 @@ class Entry(BaseModel):
     headword: Headword
     grammar: Grammar
     lex_id: str = Field(alias="lexId")
-    retrieved_at: date | None = Field(alias="retrievedAt", default=None)
-    source_id: str | None = Field(alias="sourceId", default=None)
-    source: Resource
-    original_source: str | None = Field(alias="originalSource", default=None)
-    source_url: str | None = Field(alias="sourceUrl", default=None)
+    meta: EntryMeta
     index_letter: str = Field(
         alias="indexLetter", min_length=1, max_length=1, default="#"
     )

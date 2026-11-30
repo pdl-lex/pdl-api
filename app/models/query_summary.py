@@ -3,15 +3,14 @@ from typing import Optional
 from pydantic import Field
 
 from app.models.base import BaseModel
-from app.models.entry import Grammar, Headword, Resource
+from app.models.entry import EntryMeta, Grammar, Headword, Resource
 
 
 class LemmaInfo(BaseModel):
     headword: Headword
     grammar: Grammar
-    source_id: str = Field(alias="sourceId")
     lex_id: str = Field(alias="lexId")
-    source: Resource
+    meta: EntryMeta
     main_senses: Optional[list[str]] = Field(alias="mainSenses", default=[])
 
 

@@ -18,7 +18,11 @@ def build_lemma_query(lemma: str) -> dict:
         return {"headword.lemma": {"$regex": pattern, "$options": flags}}
     else:
         return {
-            "$or": [{"headword.lemma": lemma}, {"sourceId": lemma}, {"lexId": lemma}]
+            "$or": [
+                {"headword.lemma": lemma},
+                {"meta.sourceId": lemma},
+                {"lexId": lemma},
+            ]
         }
 
 
@@ -33,7 +37,9 @@ def simple_containment_query(arg_name, db_field_name):
 dispatcher = {
     "term": lambda args: {"$text": {"$search": args["term"]}},
     "lemma": lambda args: build_lemma_query(args["lemma"]),
-    "resources": lambda args: {"source": {"$in": [s.value for s in args["resources"]]}},
+    "resources": lambda args: {
+        "meta.source": {"$in": [s.value for s in args["resources"]]}
+    },
     "pos": lambda args: {"grammar.pos.value": args["pos"]},
     "npos": lambda args: {"grammar.pos.normalized": args["npos"]},
     "senses": simple_containment_query("senses", "flatSenses.def.text"),
@@ -116,9 +122,8 @@ class QueryService:
                         {
                             "$project": {
                                 "headword": 1,
-                                "sourceId": 1,
+                                "meta": 1,
                                 "lexId": 1,
-                                "source": 1,
                                 "mainSenses": {
                                     "$firstN": {
                                         "input": "$sense.def.text",
@@ -142,7 +147,7 @@ class QueryService:
                     "countsByResource": [
                         {
                             "$group": {
-                                "_id": "$source",
+                                "_id": "$meta.source",
                                 "count": {"$sum": 1},
                             },
                         },

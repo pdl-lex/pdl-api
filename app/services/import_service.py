@@ -27,8 +27,8 @@ fulltext_search_fields = [
     {"key": "derivations.text", "weight": 1},
 ]
 index_fields = [
-    "source",
-    "sourceId",
+    "meta.source",
+    "meta.sourceId",
     "lexId",
     "indexLetter",
     "headword.lemma",
@@ -68,10 +68,10 @@ class ImportService:
     def _drop_entries(self, resource: Resource):
         if resource == Resource.BDO:
             self.entries.delete_many(
-                {"source": {"$in": [r.value for r in BDO_RESOURCES]}}
+                {"meta.source": {"$in": [r.value for r in BDO_RESOURCES]}}
             )
         else:
-            self.entries.delete_many({"source": resource.value})
+            self.entries.delete_many({"meta.source": resource.value})
         self.entries.drop_indexes()
 
     def create_indexes(self, drop=False):
