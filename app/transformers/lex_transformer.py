@@ -1,8 +1,9 @@
+from concurrent.futures import ProcessPoolExecutor
 from datetime import date
 from functools import partial
 from pathlib import Path
 
-from tqdm.contrib.concurrent import process_map
+from tqdm import tqdm
 
 from app.transformers.base_xml_transformer import BaseXmlTransformer
 from app.transformers.bdo.bdo_transformer import BdoXmlTransformer
@@ -70,13 +71,11 @@ def transform(
     )
     chunksize = 100
 
-    return process_map(
-        worker_fn,
-        files,
-        max_workers=num_workers,
-        chunksize=chunksize,
-        desc="Converting XML to LexoTerm format",
-    )
+    with ProcessPoolExecutor(max_workers=num_workers) as executor:
+        results = executor.map(worker_fn, files, chunksize=chunksize)
+        return list(
+            tqdm(results, total=len(files), desc="Converting XML to LexoTerm format")
+        )
 
 
 if __name__ == "__main__":
