@@ -19,11 +19,9 @@ class TextAnnotationSpan(BaseAnnotationSpan):
 
 class BibRefAnnotationSpan(BaseAnnotationSpan):
     type: Literal["bibref"]
-    bib_id: Optional[str] = Field(alias="bibId")
-    full_reference: Optional["AnnotatedTextData"] = Field(
-        alias="fullReference", default=None
-    )
-    bibliography_url: Optional[str] = Field(alias="bibliographyUrl", default=None)
+    bib_id: Optional[str]
+    full_reference: Optional["AnnotatedTextData"] = None
+    bibliography_url: Optional[str] = None
 
 
 class LinkAnnotationSpan(BaseAnnotationSpan):
@@ -39,8 +37,8 @@ class CrossRefAnnotationSpan(LinkAnnotationSpan):
 
 class XmlAttributeSpan(BaseAnnotationSpan):
     type: Literal["xmlattribute"]
-    from_tag: str = Field(alias="fromTag")
-    from_attribute: str = Field(alias="fromAttribute")
+    from_tag: str
+    from_attribute: str
     value: str
 
 

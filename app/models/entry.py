@@ -24,7 +24,7 @@ CitationType = Literal["example", "constructed", "attested", "corpus_example"]
 
 
 class Citation(AnnotatedTextData):
-    type_: CitationType = Field(alias="type")
+    type: CitationType
 
 
 class Sense(BaseModel):
@@ -32,7 +32,7 @@ class Sense(BaseModel):
     def_: AnnotatedTextData = Field(alias="def")
     sense: list["Sense"] = []
     cit: list[Citation] = []
-    source_id: str | None = Field(alias="sourceId", default=None)
+    source_id: str | None = None
 
 
 class MediaFile(BaseModel):
@@ -55,10 +55,10 @@ class Grammar(BaseModel):
 
 class EntryMeta(BaseModel):
     source: Resource
-    source_id: str | None = Field(alias="sourceId", default=None)
-    source_url: str | None = Field(alias="sourceUrl", default=None)
-    original_source: str | None = Field(alias="originalSource", default=None)
-    retrieved_at: date | None = Field(alias="retrievedAt", default=None)
+    source_id: str | None = None
+    source_url: str | None = None
+    original_source: str | None = None
+    retrieved_at: date | None = None
 
 
 class Headword(BaseModel):
@@ -69,11 +69,9 @@ class Headword(BaseModel):
 class Entry(BaseModel):
     headword: Headword
     grammar: Grammar
-    lex_id: str = Field(alias="lexId")
+    lex_id: str
     meta: EntryMeta
-    index_letter: str = Field(
-        alias="indexLetter", min_length=1, max_length=1, default="#"
-    )
+    index_letter: str = Field(min_length=1, max_length=1, default="#")
     variants: list[str]
     etym: AnnotatedTextData | None = None
     sense: list[Sense] = []
@@ -81,18 +79,16 @@ class Entry(BaseModel):
     family: list[str] = []
     derivations: list[AnnotatedTextData] = []
     compounds: list[AnnotatedTextData] = []
-    additional_info_type_available: list[str] = Field(
-        alias="additionalInfoTypeAvailable", default=[]
-    )
+    additional_info_type_available: list[str] = []
     cit: list[Citation] = []
-    media_files: list[MediaFile] = Field(alias="mediaFiles", default=[])
+    media_files: list[MediaFile] = []
 
 
 class EntryList(BaseModel):
     items: list[Entry]
     total: int
     page: int
-    items_per_page: int = Field(alias="itemsPerPage")
+    items_per_page: int
 
 
 class KeywordListItem(BaseModel):
@@ -103,4 +99,4 @@ class KeywordList(BaseModel):
     items: list[KeywordListItem]
     total: int
     page: int
-    items_per_page: int = Field(alias="itemsPerPage")
+    items_per_page: int
