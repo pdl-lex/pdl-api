@@ -177,7 +177,7 @@ class DwdsXmlTransformer(BaseXmlTransformer):
                 el.tag = el.tag.split("}", 1)[1]
 
         # removes all pi nodes from their parents
-        for pi in root.xpath("//processing-instruction()"):
+        for pi in root.xpath(".//processing-instruction()"):
             parent = pi.getparent()
             prev = pi.getprevious()
             if pi.tail:
