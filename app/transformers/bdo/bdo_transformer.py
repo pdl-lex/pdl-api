@@ -31,19 +31,19 @@ def transform_sense(node):
         else BdoMixedContentTransformer.load_xml(sense).serialize()
     )
 
-    number = node.attrib.get("nr")
+    label = node.attrib.get("nr")
     id_ = node.attrib.get("id")
 
     return {
-        "def": definition,
+        "definition": definition,
         "sourceId": id_,
-        "n": number,
-        "sense": [
+        "label": label,
+        "senses": [
             transform_sense(subsense)
             for subsense in node.findall("bedeutung-position")
             if subsense is not None
         ],
-        "cit": extract_examples(node),
+        "citations": extract_examples(node),
     }
 
 
@@ -68,7 +68,7 @@ class BdoXmlTransformer(BaseXmlTransformer):
         return id_
 
     @xpath(".//artikel/bedeutung-position", default=[], multiple=True)
-    def sense(self, senses):
+    def senses(self, senses):
         return [transform_sense(sense) for sense in senses if sense is not None]
 
     @xpath(".//lemma-position/grammatik/@wortart")
@@ -84,7 +84,7 @@ class BdoXmlTransformer(BaseXmlTransformer):
         return value
 
     @xpath(".//etymologie-position")
-    def etym(self, node):
+    def etymology(self, node):
         if node is None:
             return None
 
@@ -105,12 +105,12 @@ class BdoXmlTransformer(BaseXmlTransformer):
         return [BdoMixedContentTransformer.load_xml(node).serialize() for node in nodes]
 
     def postprocess(self, data, _element):
-        data["xml:lang"] = "DE"
+        data["language"] = "de"
         data["meta"] = {
             "source": data.pop("source"),
             "sourceId": data.pop("sourceId"),
         }
-        assign_missing_sense_ids(data.get("sense", []), data["meta"]["sourceId"])
+        assign_missing_sense_ids(data.get("senses", []), data["meta"]["sourceId"])
         data["grammar"] = {
             "pos": grammatical_feature(data.pop("pos"), POS_MAPPING),
             "gender": grammatical_feature(data.pop("gender")),

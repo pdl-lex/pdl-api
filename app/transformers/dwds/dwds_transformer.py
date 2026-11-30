@@ -141,19 +141,22 @@ def transform_sense(node):
     if dia_text:
         text = f"[{dia_text}] {text}".strip()
 
-    number = (node.attrib.get("n") or "").rstrip(".") or None
+    label = (node.attrib.get("n") or "").rstrip(".") or None
     id_ = node.attrib.get(XML_ID)
 
     return {
-        "def": {"text": text, "annotations": []},  # annotations are not handled yet
+        "definition": {
+            "text": text,
+            "annotations": [],
+        },  # annotations are not handled yet
         "sourceId": id_,
-        "n": number,
-        "sense": [
+        "label": label,
+        "senses": [
             transform_sense(subsense)
             for subsense in node.findall("Lesart")
             if subsense is not None
         ],
-        "cit": extract_examples(node),
+        "citations": extract_examples(node),
     }
 
 
@@ -211,7 +214,7 @@ class DwdsXmlTransformer(BaseXmlTransformer):
         return id_
 
     @xpath(".//Artikel/Lesart", default=[], multiple=True)
-    def sense(self, senses):
+    def senses(self, senses):
         return [transform_sense(sense) for sense in senses if sense is not None]
 
     @xpath(".//Grammatik/Wortklasse")
@@ -286,22 +289,22 @@ class DwdsXmlTransformer(BaseXmlTransformer):
 
     def postprocess(self, data, _element):
         """Enrich the transformed entry with corpus examples, grammar, and additional metadata."""
-        data["xml:lang"] = "DE"
+        data["language"] = "de"
         data["meta"] = {
             "source": data.pop("source"),
             "sourceId": data.pop("sourceId"),
             "sourceUrl": self._build_source_url(data.get("headword", {})),
             "originalSource": data.pop("originalSource"),
         }
-        assign_missing_sense_ids(data.get("sense", []), data["meta"]["sourceId"])
-        data["cit"] = self._extract_corpus_examples()
+        assign_missing_sense_ids(data.get("senses", []), data["meta"]["sourceId"])
+        data["citations"] = self._extract_corpus_examples()
         data["grammar"] = {
             "pos": grammatical_feature(data.pop("pos")),
             "gender": grammatical_feature(data.pop("gender"), GENDER_MAPPING),
             "number": grammatical_feature(None),
         }
         data["variants"] = []
-        data["additionalInfoTypeAvailable"] = self._detect_additional_info_types()
+        data["additionalInfoTypes"] = self._detect_additional_info_types()
         data["mediaFiles"] = self._extract_media_files()
 
         return data

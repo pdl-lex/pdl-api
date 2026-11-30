@@ -3,8 +3,16 @@ from app.services.import_service import flatten_senses
 
 def test_flatten_senses_lists_nested_senses_depth_first():
     senses = [
-        {"n": "1", "sense": [{"n": "1a", "sense": [{"n": "1a1", "sense": []}]}]},
-        {"n": "2", "sense": []},
+        {
+            "label": "1",
+            "senses": [{"label": "1a", "senses": [{"label": "1a1", "senses": []}]}],
+        },
+        {"label": "2", "senses": []},
     ]
 
-    assert flatten_senses(senses) == [{"n": "1"}, {"n": "1a"}, {"n": "1a1"}, {"n": "2"}]
+    assert flatten_senses(senses) == [
+        {"label": "1"},
+        {"label": "1a"},
+        {"label": "1a1"},
+        {"label": "2"},
+    ]

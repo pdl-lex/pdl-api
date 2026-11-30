@@ -20,9 +20,9 @@ ALPHABET = set(ascii_uppercase) | {"-"}
 
 fulltext_search_fields = [
     {"key": "headword.lemma", "weight": 10},
-    {"key": "flatSenses.def.text", "weight": 1},
-    {"key": "flatSenses.cit.quote", "weight": 1},
-    {"key": "etym.text", "weight": 1},
+    {"key": "flatSenses.definition.text", "weight": 1},
+    {"key": "flatSenses.citations.text", "weight": 1},
+    {"key": "etymology.text", "weight": 1},
     {"key": "family", "weight": 1},
     {"key": "derivations.text", "weight": 1},
 ]
@@ -43,8 +43,8 @@ def flatten_senses(senses: list[dict]) -> list[dict]:
     flat_senses = []
 
     for sense in senses:
-        flat_senses.append(omit(sense, "sense"))
-        flat_senses.extend(flatten_senses(sense.get("sense", [])))
+        flat_senses.append(omit(sense, "senses"))
+        flat_senses.extend(flatten_senses(sense.get("senses", [])))
 
     return flat_senses
 
@@ -116,7 +116,7 @@ class ImportService:
                         "indexLetter": self._extract_index_letter(
                             entry["headword"]["lemma"]
                         ),
-                        "flatSenses": flatten_senses(entry.get("sense", [])),
+                        "flatSenses": flatten_senses(entry.get("senses", [])),
                     }
                     for entry in batch
                     if ensure_valid(entry)

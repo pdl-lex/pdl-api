@@ -42,8 +42,8 @@ dispatcher = {
     },
     "pos": lambda args: {"grammar.pos.value": args["pos"]},
     "npos": lambda args: {"grammar.pos.normalized": args["npos"]},
-    "senses": simple_containment_query("senses", "flatSenses.def.text"),
-    "etymology": simple_containment_query("etymology", "etym.text"),
+    "senses": simple_containment_query("senses", "flatSenses.definition.text"),
+    "etymology": simple_containment_query("etymology", "etymology.text"),
 }
 
 
@@ -126,7 +126,7 @@ class QueryService:
                                 "lexId": 1,
                                 "mainSenses": {
                                     "$firstN": {
-                                        "input": "$sense.def.text",
+                                        "input": "$senses.definition.text",
                                         "n": max_senses,
                                     }
                                 },

@@ -37,7 +37,7 @@ def assign_missing_sense_ids(
         sense_path = (*path, position)
         if sense.get("sourceId") is None and entry_id is not None:
             sense["sourceId"] = f"{entry_id}/sense/{'.'.join(map(str, sense_path))}"
-        assign_missing_sense_ids(sense.get("sense", []), entry_id, sense_path)
+        assign_missing_sense_ids(sense.get("senses", []), entry_id, sense_path)
 
 
 class BaseXmlTransformer:

@@ -28,10 +28,10 @@ class Citation(AnnotatedTextData):
 
 
 class Sense(BaseModel):
-    n: str | None = None
-    def_: AnnotatedTextData = Field(alias="def")
-    sense: list["Sense"] = []
-    cit: list[Citation] = []
+    label: str | None = None
+    definition: AnnotatedTextData
+    senses: list["Sense"] = []
+    citations: list[Citation] = []
     source_id: str | None = None
 
 
@@ -73,14 +73,14 @@ class Entry(BaseModel):
     meta: EntryMeta
     index_letter: str = Field(min_length=1, max_length=1, default="#")
     variants: list[str]
-    etym: AnnotatedTextData | None = None
-    sense: list[Sense] = []
-    xml_lang: str = Field(alias="xml:lang")
+    etymology: AnnotatedTextData | None = None
+    senses: list[Sense] = []
+    language: str
     family: list[str] = []
     derivations: list[AnnotatedTextData] = []
     compounds: list[AnnotatedTextData] = []
-    additional_info_type_available: list[str] = []
-    cit: list[Citation] = []
+    additional_info_types: list[str] = []
+    citations: list[Citation] = []
     media_files: list[MediaFile] = []
 
 
