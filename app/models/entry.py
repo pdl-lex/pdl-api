@@ -1,6 +1,6 @@
 from datetime import date
 from enum import Enum
-from typing import Optional
+from typing import Literal
 
 from pydantic import Field
 
@@ -20,16 +20,19 @@ class Resource(Enum):
 BDO_RESOURCES = [Resource.BWB, Resource.DIBS, Resource.WBF]
 
 
+CitationType = Literal["example", "constructed", "attested", "corpus_example"]
+
+
 class Citation(AnnotatedTextData):
-    type_: str = Field(alias="type")
+    type_: CitationType = Field(alias="type")
 
 
 class Sense(BaseModel):
-    n: Optional[str] = None
-    def_: Optional[AnnotatedTextData] = Field(alias="def", default=None)
+    n: str | None = None
+    def_: AnnotatedTextData = Field(alias="def")
     sense: list["Sense"] = []
-    cit: Optional[list[Citation]] = []
-    source_id: Optional[str] = Field(alias="sourceId", default=None)
+    cit: list[Citation] = []
+    source_id: str | None = Field(alias="sourceId", default=None)
 
 
 class MediaFile(BaseModel):
@@ -40,11 +43,11 @@ class MediaFile(BaseModel):
 
 
 class GrammaticalFeatures:
-    gender: Optional[str] = None
-    pos: Optional[str] = None
-    number: Optional[str] = None
-    normalized_pos: Optional[str] = Field(alias="nPos", default=None)
-    normalized_gender: Optional[str] = Field(alias="nGender", default=None)
+    gender: str | None = None
+    pos: str | None = None
+    number: str | None = None
+    normalized_pos: str | None = Field(alias="nPos", default=None)
+    normalized_gender: str | None = Field(alias="nGender", default=None)
 
 
 class Headword(BaseModel):
@@ -55,27 +58,27 @@ class Headword(BaseModel):
 class Entry(BaseModel, GrammaticalFeatures):
     headword: Headword
     lex_id: str = Field(alias="lexId")
-    retrieved_at: Optional[date] | None = Field(alias="retrievedAt", default=None)
-    source_id: Optional[str] = Field(alias="sourceId", default=None)
+    retrieved_at: date | None = Field(alias="retrievedAt", default=None)
+    source_id: str | None = Field(alias="sourceId", default=None)
     source: Resource
-    original_source: Optional[str] = Field(alias="originalSource", default=None)
-    source_url: Optional[str] = Field(alias="sourceUrl", default=None)
+    original_source: str | None = Field(alias="originalSource", default=None)
+    source_url: str | None = Field(alias="sourceUrl", default=None)
     index_letter: str = Field(
         alias="indexLetter", min_length=1, max_length=1, default="#"
     )
     variants: list[str]
-    flat_senses: Optional[list[Sense]] = Field(alias="flatSenses", default=[])
-    etym: Optional[AnnotatedTextData] = None
-    sense: Optional[list[Sense]] = []
+    flat_senses: list[Sense] = Field(alias="flatSenses", default=[])
+    etym: AnnotatedTextData | None = None
+    sense: list[Sense] = []
     xml_lang: str = Field(alias="xml:lang")
-    family: list[str] | None = None
-    derivations: list[AnnotatedTextData] | None = []
-    compounds: list[AnnotatedTextData] | None = []
-    additional_info_type_available: Optional[list[str]] = Field(
+    family: list[str] = []
+    derivations: list[AnnotatedTextData] = []
+    compounds: list[AnnotatedTextData] = []
+    additional_info_type_available: list[str] = Field(
         alias="additionalInfoTypeAvailable", default=[]
     )
-    cit: Optional[list[Citation]] = []
-    media_files: Optional[list[MediaFile]] = Field(alias="mediaFiles", default=[])
+    cit: list[Citation] = []
+    media_files: list[MediaFile] = Field(alias="mediaFiles", default=[])
 
 
 class EntryList(BaseModel):

@@ -55,7 +55,7 @@ class BdoXmlTransformer(BaseXmlTransformer):
             "index": int(getattr(lemma_node.find("hoch"), "text", "0")),
         }
 
-    @xpath(".//lemma-position/lemma-variante/@vollform", multiple=True, default="")
+    @xpath(".//lemma-position/lemma-variante/@vollform", multiple=True)
     def variants(self, items):
         return items
 
