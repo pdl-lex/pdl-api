@@ -20,6 +20,15 @@ def extract_text(node) -> str | None:
     return " ".join(re.split(r"\s+", raw_text))
 
 
+def grammatical_feature(
+    value: str | None, mapping: dict[str, str] | None = None
+) -> dict:
+    return {
+        "value": value,
+        "normalized": None if mapping is None else mapping.get(value),
+    }
+
+
 def assign_missing_sense_ids(
     senses: list[dict], entry_id: str | None, path: tuple[int, ...] = ()
 ) -> None:

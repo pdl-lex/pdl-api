@@ -45,13 +45,15 @@
     ]
   },
   "family": ["walden"],
-  "gender": "M",
+  "grammar": {
+    "pos": { "value": "Substantiv", "normalized": "Substantiv" },
+    "gender": { "value": "M", "normalized": null },
+    "number": { "value": null, "normalized": null }
+  },
   "headword": {
     "lemma": "Wald",
     "index": 0
   },
-  "number": null,
-  "pos": "Substantiv",
   "sense": [
     {
       "def": {
@@ -187,6 +189,5 @@
   "source": "bwb",
   "sourceId": "bwb__Wald",
   "variants": ["Woid"],
-  "xml:lang": "DE",
-  "nPos": "Substantiv"
+  "xml:lang": "DE"
 }

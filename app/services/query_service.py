@@ -34,8 +34,8 @@ dispatcher = {
     "term": lambda args: {"$text": {"$search": args["term"]}},
     "lemma": lambda args: build_lemma_query(args["lemma"]),
     "resources": lambda args: {"source": {"$in": [s.value for s in args["resources"]]}},
-    "pos": lambda args: {"pos": args["pos"]},
-    "npos": lambda args: {"nPos": args["npos"]},
+    "pos": lambda args: {"grammar.pos.value": args["pos"]},
+    "npos": lambda args: {"grammar.pos.normalized": args["npos"]},
     "senses": simple_containment_query("senses", "flatSenses.def.text"),
     "etymology": simple_containment_query("etymology", "etym.text"),
 }
@@ -125,9 +125,7 @@ class QueryService:
                                         "n": max_senses,
                                     }
                                 },
-                                "nPos": 1,
-                                "gender": 1,
-                                "number": 1,
+                                "grammar": 1,
                                 "score": 1,
                             },
                         },

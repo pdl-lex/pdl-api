@@ -32,9 +32,10 @@ index_fields = [
     "lexId",
     "indexLetter",
     "headword.lemma",
-    "pos",
-    "gender",
-    "number",
+    "grammar.pos.value",
+    "grammar.pos.normalized",
+    "grammar.gender.value",
+    "grammar.number.value",
 ]
 
 

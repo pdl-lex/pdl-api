@@ -42,12 +42,15 @@ class MediaFile(BaseModel):
     license: str
 
 
-class GrammaticalFeatures:
-    gender: str | None = None
-    pos: str | None = None
-    number: str | None = None
-    normalized_pos: str | None = Field(alias="nPos", default=None)
-    normalized_gender: str | None = Field(alias="nGender", default=None)
+class GrammaticalFeature(BaseModel):
+    value: str | None = None
+    normalized: str | None = None
+
+
+class Grammar(BaseModel):
+    pos: GrammaticalFeature = Field(default_factory=GrammaticalFeature)
+    gender: GrammaticalFeature = Field(default_factory=GrammaticalFeature)
+    number: GrammaticalFeature = Field(default_factory=GrammaticalFeature)
 
 
 class Headword(BaseModel):
@@ -55,8 +58,9 @@ class Headword(BaseModel):
     index: int
 
 
-class Entry(BaseModel, GrammaticalFeatures):
+class Entry(BaseModel):
     headword: Headword
+    grammar: Grammar
     lex_id: str = Field(alias="lexId")
     retrieved_at: date | None = Field(alias="retrievedAt", default=None)
     source_id: str | None = Field(alias="sourceId", default=None)

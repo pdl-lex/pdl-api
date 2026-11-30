@@ -10,6 +10,7 @@ from app.transformers.base_xml_transformer import (
     BaseXmlTransformer,
     assign_missing_sense_ids,
     extract_text,
+    grammatical_feature,
     xpath,
 )
 from app.transformers.dwds.dwds_mixed_content import DwdsMixedContentTransformer
@@ -284,12 +285,16 @@ class DwdsXmlTransformer(BaseXmlTransformer):
     # --- Postprocess ---
 
     def postprocess(self, data, _element):
-        """Enrich the transformed entry with corpus examples, gender mapping, and additional metadata."""
+        """Enrich the transformed entry with corpus examples, grammar, and additional metadata."""
         data["xml:lang"] = "DE"
         assign_missing_sense_ids(data.get("sense", []), data.get("sourceId"))
         data["cit"] = self._extract_corpus_examples()
         data["sourceUrl"] = self._build_source_url(data.get("headword", {}))
-        data["nGender"] = GENDER_MAPPING.get(data.get("gender"))
+        data["grammar"] = {
+            "pos": grammatical_feature(data.pop("pos")),
+            "gender": grammatical_feature(data.pop("gender"), GENDER_MAPPING),
+            "number": grammatical_feature(None),
+        }
         data["variants"] = []
         data["additionalInfoTypeAvailable"] = self._detect_additional_info_types()
         data["mediaFiles"] = self._extract_media_files()

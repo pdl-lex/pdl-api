@@ -3,11 +3,12 @@ from typing import Optional
 from pydantic import Field
 
 from app.models.base import BaseModel
-from app.models.entry import GrammaticalFeatures, Headword, Resource
+from app.models.entry import Grammar, Headword, Resource
 
 
-class LemmaInfo(BaseModel, GrammaticalFeatures):
+class LemmaInfo(BaseModel):
     headword: Headword
+    grammar: Grammar
     source_id: str = Field(alias="sourceId")
     lex_id: str = Field(alias="lexId")
     source: Resource

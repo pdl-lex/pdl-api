@@ -5,6 +5,7 @@ from app.transformers.base_xml_transformer import (
     BaseXmlTransformer,
     assign_missing_sense_ids,
     extract_text,
+    grammatical_feature,
     xpath,
 )
 from app.transformers.bdo.bdo_mixed_content import BdoMixedContentTransformer
@@ -106,6 +107,10 @@ class BdoXmlTransformer(BaseXmlTransformer):
     def postprocess(self, data, _element):
         data["xml:lang"] = "DE"
         assign_missing_sense_ids(data.get("sense", []), data.get("sourceId"))
-        data["nPos"] = POS_MAPPING.get(data.get("pos"))
+        data["grammar"] = {
+            "pos": grammatical_feature(data.pop("pos"), POS_MAPPING),
+            "gender": grammatical_feature(data.pop("gender")),
+            "number": grammatical_feature(data.pop("number")),
+        }
 
         return data
