@@ -1,5 +1,5 @@
 from app.models.base import BaseModel
-from app.models.entry import EntryMeta, Grammar, Headword, Resource
+from app.models.entry import EntryMeta, Grammar, Headword, Source
 
 
 class LemmaInfo(BaseModel):
@@ -11,7 +11,7 @@ class LemmaInfo(BaseModel):
 
 
 class ResourceCount(BaseModel):
-    source: Resource
+    source: Source
     count: int
 
 

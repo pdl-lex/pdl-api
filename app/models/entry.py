@@ -17,7 +17,15 @@ class Resource(Enum):
     AWB = "awb"
 
 
-BDO_RESOURCES = [Resource.BWB, Resource.DIBS, Resource.WBF]
+class Source(Enum):
+    BWB = "bwb"
+    DIBS = "dibs"
+    WBF = "wbf"
+    DWDS = "dwds"
+    AWB = "awb"
+
+
+BDO_RESOURCES = [Source.BWB, Source.DIBS, Source.WBF]
 
 
 CitationType = Literal["example", "constructed", "attested", "corpus_example"]
@@ -54,7 +62,7 @@ class Grammar(BaseModel):
 
 
 class EntryMeta(BaseModel):
-    source: Resource
+    source: Source
     source_id: str | None = None
     source_url: str | None = None
     original_source: str | None = None
