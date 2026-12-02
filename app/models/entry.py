@@ -63,7 +63,7 @@ class Entry(BaseModel):
     etymology: AnnotatedTextData | None = None
     senses: list[Sense] = []
     language: str
-    family: list[str] = []
+    family: list[AnnotatedTextData] = []
     derivations: list[AnnotatedTextData] = []
     compounds: list[AnnotatedTextData] = []
     additional_info_types: list[str] = []

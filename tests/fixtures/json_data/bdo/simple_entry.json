@@ -59,7 +59,27 @@
       }
     ]
   },
-  "family": ["walden"],
+  "family": [
+    {
+      "text": "walden",
+      "annotations": [
+        {
+          "start": 0,
+          "end": 6,
+          "text": "walden",
+          "type": "crossref",
+          "target": {
+            "source": "bwb",
+            "sourceId": "bwb__walden",
+            "lemma": null,
+            "senseId": null
+          },
+          "variant": null,
+          "missing": false
+        }
+      ]
+    }
+  ],
   "grammar": {
     "pos": { "value": "Substantiv", "normalized": "Substantiv" },
     "gender": { "value": "M", "normalized": null },

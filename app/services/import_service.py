@@ -24,7 +24,7 @@ fulltext_search_fields = [
     {"key": "flatSenses.definition.text", "weight": 1},
     {"key": "flatSenses.citations.text", "weight": 1},
     {"key": "etymology.text", "weight": 1},
-    {"key": "family", "weight": 1},
+    {"key": "family.text", "weight": 1},
     {"key": "derivations.text", "weight": 1},
 ]
 index_fields = [

@@ -4,7 +4,6 @@ from pathlib import Path
 from app.transformers.base_xml_transformer import (
     BaseXmlTransformer,
     assign_missing_sense_ids,
-    extract_text,
     grammatical_feature,
     xpath,
 )
@@ -94,7 +93,7 @@ class BdoXmlTransformer(BaseXmlTransformer):
 
     @xpath(".//lemma-position/wortfamilie/verweis", multiple=True)
     def family(self, nodes):
-        return [(extract_text(node) or "").strip() for node in nodes]
+        return [BdoMixedContentTransformer.load_xml(node).serialize() for node in nodes]
 
     @xpath(".//ableitung-position/verweis", multiple=True)
     def derivations(self, nodes):
