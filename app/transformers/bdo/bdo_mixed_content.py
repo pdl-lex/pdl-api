@@ -1,9 +1,8 @@
-from typing import Union
-
 from app.models.annotated_text import (
     AnnotatedTextData,
     BibRefAnnotationSpan,
     CrossRefAnnotationSpan,
+    CrossRefTarget,
     LinkAnnotationSpan,
     TextAnnotationSpan,
 )
@@ -11,6 +10,7 @@ from app.transformers.standoff.character_map import CharacterMap, SpanView
 from app.transformers.standoff.standoff_transformer import (
     StandoffTransformer,
     basedata,
+    character_map_from_xml,
     preprocess,
     register,
     textspan,
@@ -26,21 +26,41 @@ REF_TYPE_PREFIXES = {
 }
 
 
-def get_target_link(span):
-    target_type = span.get("ziel-typ")
-    base_url = "/search?lemma={}"
+def reference(
+    target: str, entry_source: str | None, sense_id: str | None = None
+) -> CrossRefTarget:
+    """Targets are BDO ids (`bwb__Wald`) or, in WBF, plain lemmas."""
+    prefix, separator, _ = target.partition("__")
+    if separator:
+        return CrossRefTarget(source=prefix, source_id=target, sense_id=sense_id)
+    return CrossRefTarget(source=entry_source, lemma=target, sense_id=sense_id)
 
-    match target_type:
-        case "Lemma":
-            return base_url.format(span["ziel"])
+
+def get_target(span: SpanView, entry_source: str | None) -> CrossRefTarget | None:
+    target = span.get("ziel")
+    if target is None:
+        return None
+
+    match span.get("ziel-typ"):
+        case "Lemma" | "intern":
+            return reference(target, entry_source)
         case "Bedeutung":
-            lemma_id = span["ziel"].rsplit("_", maxsplit=1)[0]
-            return base_url.format(lemma_id)
+            entry_id = target.rsplit("_", maxsplit=1)[0]
+            return reference(entry_id, entry_source, sense_id=target)
         case _:
-            return "."
+            return None
 
 
 class BdoBaseTransformer(StandoffTransformer):
+    def __init__(self, cmap: CharacterMap, entry_source: str | None = None):
+        self.entry_source = entry_source
+        super().__init__(cmap)
+
+    @classmethod
+    def load_xml(cls, xml_node) -> "BdoBaseTransformer":
+        entry_source = next(iter(xml_node.xpath("ancestor-or-self::artikel/@wb")), None)
+        return cls(character_map_from_xml(xml_node), entry_source)
+
     @preprocess(order=1)
     def insert_crossref_prefixes(self, cmap: CharacterMap) -> CharacterMap:
         for reference in cmap.spans("verweis"):
@@ -99,21 +119,21 @@ class BdoBaseTransformer(StandoffTransformer):
     @register("verweis")
     def serialize_reference(
         self, span: SpanView
-    ) -> Union[CrossRefAnnotationSpan, LinkAnnotationSpan]:
+    ) -> CrossRefAnnotationSpan | LinkAnnotationSpan:
         if (external := span.get("ziel-extern")) is not None:
             return LinkAnnotationSpan(**basedata(span, "link"), target=external)
 
         return CrossRefAnnotationSpan(
             **basedata(span, "crossref"),
             variant="arrow" if span.get("verweis-typ") == "Pfeil" else None,
-            target=get_target_link(span),
+            target=get_target(span, self.entry_source),
             missing=span.get("fehlt") == "ja",
         )
 
     @register("kompositum")
     def serialize_compound(
         self, span: SpanView
-    ) -> Union[CrossRefAnnotationSpan, LinkAnnotationSpan]:
+    ) -> CrossRefAnnotationSpan | LinkAnnotationSpan:
         """Kompositum-nodes share the structure of verweis-nodes"""
         return self.serialize_reference(span)
 
@@ -159,7 +179,11 @@ class BdoLiteratureTransformer(StandoffTransformer):
         full_reference = (
             None
             if details is None
-            else AnnotatedTextData(**BdoBaseTransformer.from_cmap(details).serialize())
+            else AnnotatedTextData(
+                **BdoBaseTransformer(
+                    details, getattr(self, "entry_source", None)
+                ).serialize()
+            )
         )
 
         return BibRefAnnotationSpan(

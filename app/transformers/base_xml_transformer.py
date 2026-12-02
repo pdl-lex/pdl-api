@@ -5,7 +5,6 @@ from pathlib import Path
 from typing import Any, Callable, Optional
 
 import lxml.etree as ET  # noqa: N812
-from pydash import omit
 from unidecode import unidecode
 
 
@@ -21,16 +20,13 @@ def extract_text(node) -> str | None:
     return " ".join(re.split(r"\s+", raw_text))
 
 
-def flatten_senses(senses: list):
-    flat_senses = []
-
-    for sense in senses:
-        flat_senses.append(omit(sense, "sense"))
-        flat_senses.extend(
-            [] if sense is None else flatten_senses(sense.get("sense", []))
-        )
-
-    return flat_senses
+def grammatical_feature(
+    value: str | None, mapping: dict[str, str] | None = None
+) -> dict:
+    return {
+        "value": value,
+        "normalized": None if mapping is None else mapping.get(value),
+    }
 
 
 def assign_missing_sense_ids(
@@ -41,7 +37,7 @@ def assign_missing_sense_ids(
         sense_path = (*path, position)
         if sense.get("sourceId") is None and entry_id is not None:
             sense["sourceId"] = f"{entry_id}/sense/{'.'.join(map(str, sense_path))}"
-        assign_missing_sense_ids(sense.get("sense", []), entry_id, sense_path)
+        assign_missing_sense_ids(sense.get("senses", []), entry_id, sense_path)
 
 
 class BaseXmlTransformer:

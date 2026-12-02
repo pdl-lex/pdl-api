@@ -6,20 +6,20 @@ from app.transformers.dwds.dwds_transformer import transform_sense
 
 def test_missing_sense_ids_are_derived_from_position():
     senses = [
-        {"sourceId": "kept", "sense": [{"sourceId": None, "sense": []}]},
-        {"sourceId": None, "sense": [{"sourceId": None, "sense": []}]},
+        {"sourceId": "kept", "senses": [{"sourceId": None, "senses": []}]},
+        {"sourceId": None, "senses": [{"sourceId": None, "senses": []}]},
     ]
 
     assign_missing_sense_ids(senses, "entry")
 
     assert senses[0]["sourceId"] == "kept"
-    assert senses[0]["sense"][0]["sourceId"] == "entry/sense/1.1"
+    assert senses[0]["senses"][0]["sourceId"] == "entry/sense/1.1"
     assert senses[1]["sourceId"] == "entry/sense/2"
-    assert senses[1]["sense"][0]["sourceId"] == "entry/sense/2.1"
+    assert senses[1]["senses"][0]["sourceId"] == "entry/sense/2.1"
 
 
 def test_missing_sense_ids_stay_empty_without_entry_id():
-    senses = [{"sourceId": None, "sense": []}]
+    senses = [{"sourceId": None, "senses": []}]
 
     assign_missing_sense_ids(senses, None)
 
@@ -35,4 +35,4 @@ def test_dwds_sense_reads_xml_id():
     sense = transform_sense(node)
 
     assert sense["sourceId"] == "S_1"
-    assert sense["sense"][0]["sourceId"] is None
+    assert sense["senses"][0]["sourceId"] is None

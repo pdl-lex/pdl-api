@@ -8,7 +8,12 @@
           "end": 8,
           "text": "Bannwald",
           "type": "crossref",
-          "target": "/search?lemma=bwb__Bannwald",
+          "target": {
+            "source": "bwb",
+            "sourceId": "bwb__Bannwald",
+            "lemma": null,
+            "senseId": null
+          },
           "variant": null,
           "missing": false
         }
@@ -22,7 +27,12 @@
           "end": 10,
           "text": "Woidmanndl",
           "type": "crossref",
-          "target": "/search?lemma=bwb__Woidmanndl",
+          "target": {
+            "source": "bwb",
+            "sourceId": "bwb__Woidmanndl",
+            "lemma": null,
+            "senseId": null
+          },
           "variant": null,
           "missing": false
         }
@@ -30,7 +40,7 @@
     }
   ],
   "derivations": [],
-  "etym": {
+  "etymology": {
     "text": "Althochdeutsch walth.",
     "annotations": [
       {
@@ -38,30 +48,58 @@
         "end": 20,
         "text": "walth",
         "type": "crossref",
-        "target": "/search?lemma=bwb__walth",
+        "target": {
+          "source": "bwb",
+          "sourceId": "bwb__walth",
+          "lemma": null,
+          "senseId": null
+        },
         "variant": "arrow",
         "missing": false
       }
     ]
   },
-  "family": ["walden"],
-  "gender": "M",
+  "family": [
+    {
+      "text": "walden",
+      "annotations": [
+        {
+          "start": 0,
+          "end": 6,
+          "text": "walden",
+          "type": "crossref",
+          "target": {
+            "source": "bwb",
+            "sourceId": "bwb__walden",
+            "lemma": null,
+            "senseId": null
+          },
+          "variant": null,
+          "missing": false
+        }
+      ]
+    }
+  ],
+  "grammar": {
+    "pos": { "value": "Substantiv", "normalized": "Substantiv" },
+    "gender": { "value": "M", "normalized": null },
+    "number": { "value": null, "normalized": null }
+  },
+  "meta": { "source": "bwb", "sourceId": "bwb__Wald" },
   "headword": {
     "lemma": "Wald",
     "index": 0
   },
-  "number": null,
-  "pos": "Substantiv",
-  "sense": [
+  "senses": [
     {
-      "def": {
+      "definition": {
         "text": "Große, mit Bäumen bewachsene Fläche",
         "annotations": []
       },
       "sourceId": "bwb__Wald_1",
-      "n": "1",
-      "sense": [],
-      "cit": [
+      "label": "1",
+      "senses": [],
+      "citations": [
         {
           "text": "mia genga in Woid",
           "annotations": [
@@ -78,38 +116,38 @@
       ]
     },
     {
-      "def": {
+      "definition": {
         "text": "Übertragene Bedeutungen und Spezialisierungen",
         "annotations": []
       },
       "sourceId": "bwb__Wald_2",
-      "n": "2",
-      "sense": [
+      "label": "2",
+      "senses": [
         {
-          "def": {
+          "definition": {
             "text": "Große Menge, Ansammlung von Gegenständen",
             "annotations": []
           },
           "sourceId": "bwb__Wald_2a",
-          "n": "2a",
-          "sense": [
+          "label": "2a",
+          "senses": [
             {
-              "def": {
+              "definition": {
                 "text": "Dichte Ansammlung von Masten oder Pfählen",
                 "annotations": []
               },
               "sourceId": "bwb__Wald_2a_alpha",
-              "n": "2aα",
-              "sense": [
+              "label": "2aα",
+              "senses": [
                 {
-                  "def": {
+                  "definition": {
                     "text": "Im Hafen (Schiffsmasten)",
                     "annotations": []
                   },
                   "sourceId": "bwb__Wald_2a_alpha_i",
-                  "n": "2aαi",
-                  "sense": [],
-                  "cit": [
+                  "label": "2aαi",
+                  "senses": [],
+                  "citations": [
                     {
                       "text": "A Woid vo Mastn SZ Nr. 42",
                       "annotations": [
@@ -138,169 +176,52 @@
                   ]
                 },
                 {
-                  "def": {
+                  "definition": {
                     "text": "In der Stadt (Schilderwald)",
                     "annotations": []
                   },
                   "sourceId": "bwb__Wald_2a_alpha_ii",
-                  "n": "2aαii",
-                  "sense": [],
-                  "cit": []
+                  "label": "2aαii",
+                  "senses": [],
+                  "citations": []
                 }
               ],
-              "cit": []
+              "citations": []
             },
             {
-              "def": {
+              "definition": {
                 "text": "Umgangssprachlich für dichtes Kopfhaar",
                 "annotations": []
               },
               "sourceId": "bwb__Wald_2a_beta",
-              "n": "2aβ",
-              "sense": [],
-              "cit": []
+              "label": "2aβ",
+              "senses": [],
+              "citations": []
             }
           ],
-          "cit": []
+          "citations": []
         },
         {
-          "def": {
+          "definition": {
             "text": "Spezifisches forstwirtschaftliches Nutzgebiet",
             "annotations": []
           },
           "sourceId": "bwb__Wald_2b",
-          "n": "2b",
-          "sense": [],
-          "cit": []
+          "label": "2b",
+          "senses": [],
+          "citations": []
         }
       ],
-      "cit": []
+      "citations": []
     },
     {
-      "def": { "text": "Fabelwesen, Waldgeist (Alp)", "annotations": [] },
+      "definition": { "text": "Fabelwesen, Waldgeist (Alp)", "annotations": [] },
       "sourceId": "bwb__Wald_3",
-      "n": "3",
-      "sense": [],
-      "cit": []
+      "label": "3",
+      "senses": [],
+      "citations": []
     }
   ],
-  "source": "bwb",
-  "sourceId": "bwb__Wald",
   "variants": ["Woid"],
-  "xml:lang": "DE",
-  "flatSenses": [
-    {
-      "def": {
-        "text": "Große, mit Bäumen bewachsene Fläche",
-        "annotations": []
-      },
-      "sourceId": "bwb__Wald_1",
-      "n": "1",
-      "cit": [
-        {
-          "text": "mia genga in Woid",
-          "annotations": [
-            {
-              "start": 0,
-              "end": 17,
-              "text": "mia genga in Woid",
-              "type": "text",
-              "labels": ["italic"]
-            }
-          ],
-          "type": "example"
-        }
-      ]
-    },
-    {
-      "def": {
-        "text": "Übertragene Bedeutungen und Spezialisierungen",
-        "annotations": []
-      },
-      "sourceId": "bwb__Wald_2",
-      "n": "2",
-      "cit": []
-    },
-    {
-      "def": {
-        "text": "Große Menge, Ansammlung von Gegenständen",
-        "annotations": []
-      },
-      "sourceId": "bwb__Wald_2a",
-      "n": "2a",
-      "cit": []
-    },
-    {
-      "def": {
-        "text": "Dichte Ansammlung von Masten oder Pfählen",
-        "annotations": []
-      },
-      "sourceId": "bwb__Wald_2a_alpha",
-      "n": "2aα",
-      "cit": []
-    },
-    {
-      "def": { "text": "Im Hafen (Schiffsmasten)", "annotations": [] },
-      "sourceId": "bwb__Wald_2a_alpha_i",
-      "n": "2aαi",
-      "cit": [
-        {
-          "text": "A Woid vo Mastn SZ Nr. 42",
-          "annotations": [
-            {
-              "start": 0,
-              "end": 15,
-              "text": "A Woid vo Mastn",
-              "type": "text",
-              "labels": ["italic"]
-            },
-            {
-              "start": 16,
-              "end": 25,
-              "text": "SZ Nr. 42",
-              "type": "bibref",
-              "bibId": "SZ",
-              "fullReference": {
-                "text": "Süddeutsche Zeitung",
-                "annotations": []
-              },
-              "bibliographyUrl": null
-            }
-          ],
-          "type": "example"
-        }
-      ]
-    },
-    {
-      "def": { "text": "In der Stadt (Schilderwald)", "annotations": [] },
-      "sourceId": "bwb__Wald_2a_alpha_ii",
-      "n": "2aαii",
-      "cit": []
-    },
-    {
-      "def": {
-        "text": "Umgangssprachlich für dichtes Kopfhaar",
-        "annotations": []
-      },
-      "sourceId": "bwb__Wald_2a_beta",
-      "n": "2aβ",
-      "cit": []
-    },
-    {
-      "def": {
-        "text": "Spezifisches forstwirtschaftliches Nutzgebiet",
-        "annotations": []
-      },
-      "sourceId": "bwb__Wald_2b",
-      "n": "2b",
-      "cit": []
-    },
-    {
-      "def": { "text": "Fabelwesen, Waldgeist (Alp)", "annotations": [] },
-      "sourceId": "bwb__Wald_3",
-      "n": "3",
-      "cit": []
-    }
-  ],
-  "nPos": "Substantiv"
+  "language": "de"
 }

@@ -8,6 +8,8 @@ from pymongo import MongoClient
 from app.models.entry import Entry, EntryList
 from app.models.query_summary import QuerySummary
 
+EXCLUDED_FIELDS = {"_id": False, "flatSenses": False}
+
 
 def build_lemma_query(lemma: str) -> dict:
     if pattern_match := re.match(r"^/([^/]+)/([imxs]*)?$", lemma):
@@ -16,7 +18,11 @@ def build_lemma_query(lemma: str) -> dict:
         return {"headword.lemma": {"$regex": pattern, "$options": flags}}
     else:
         return {
-            "$or": [{"headword.lemma": lemma}, {"sourceId": lemma}, {"lexId": lemma}]
+            "$or": [
+                {"headword.lemma": lemma},
+                {"meta.sourceId": lemma},
+                {"lexId": lemma},
+            ]
         }
 
 
@@ -31,11 +37,13 @@ def simple_containment_query(arg_name, db_field_name):
 dispatcher = {
     "term": lambda args: {"$text": {"$search": args["term"]}},
     "lemma": lambda args: build_lemma_query(args["lemma"]),
-    "resources": lambda args: {"source": {"$in": [s.value for s in args["resources"]]}},
-    "pos": lambda args: {"pos": args["pos"]},
-    "npos": lambda args: {"nPos": args["npos"]},
-    "senses": simple_containment_query("senses", "flatSenses.def.text"),
-    "etymology": simple_containment_query("etymology", "etym.text"),
+    "resources": lambda args: {
+        "meta.source": {"$in": [s.value for s in args["resources"]]}
+    },
+    "pos": lambda args: {"grammar.pos.value": args["pos"]},
+    "npos": lambda args: {"grammar.pos.normalized": args["npos"]},
+    "senses": simple_containment_query("senses", "flatSenses.definition.text"),
+    "etymology": simple_containment_query("etymology", "etymology.text"),
 }
 
 
@@ -85,7 +93,7 @@ class QueryService:
     ) -> EntryList:
         pipeline = [
             {"$match": build_query(term=term, **filters)},
-            {"$project": {"_id": False}},
+            {"$project": EXCLUDED_FIELDS},
             *item_pagination(page, results_per_page),
         ]
 
@@ -102,7 +110,7 @@ class QueryService:
 
         pipeline = [
             {"$match": build_query(term=term, **filters)},
-            {"$project": {"_id": False}},
+            {"$project": EXCLUDED_FIELDS},
             *(
                 []
                 if term is None
@@ -114,18 +122,15 @@ class QueryService:
                         {
                             "$project": {
                                 "headword": 1,
-                                "sourceId": 1,
+                                "meta": 1,
                                 "lexId": 1,
-                                "source": 1,
                                 "mainSenses": {
                                     "$firstN": {
-                                        "input": "$sense.def.text",
+                                        "input": "$senses.definition.text",
                                         "n": max_senses,
                                     }
                                 },
-                                "nPos": 1,
-                                "gender": 1,
-                                "number": 1,
+                                "grammar": 1,
                                 "score": 1,
                             },
                         },
@@ -142,7 +147,7 @@ class QueryService:
                     "countsByResource": [
                         {
                             "$group": {
-                                "_id": "$source",
+                                "_id": "$meta.source",
                                 "count": {"$sum": 1},
                             },
                         },
@@ -162,7 +167,7 @@ class QueryService:
         return next(self.entries.aggregate(pipeline))
 
     def fetch_lemma_display(self, lemma_id: str) -> Entry:
-        result = self.entries.find_one({"lexId": lemma_id}, projection={"_id": False})
+        result = self.entries.find_one({"lexId": lemma_id}, projection=EXCLUDED_FIELDS)
 
         if result is None:
             raise HTTPException(status_code=404, detail=f"Unknown id: {lemma_id!r}")

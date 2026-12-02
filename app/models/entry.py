@@ -1,77 +1,25 @@
 from datetime import date
-from enum import Enum
-from typing import Optional
+from typing import Literal
 
 from pydantic import Field
 
 from app.models.annotated_text import AnnotatedTextData
 from app.models.base import BaseModel
-from app.models.rich_text import RichTextField
+from app.models.source import Source
 
-
-class Resource(Enum):
-    BDO = "bdo"
-    BWB = "bwb"
-    DIBS = "dibs"
-    WBF = "wbf"
-    DWDS = "dwds"
-    AWB = "awb"
-
-
-BDO_RESOURCES = [Resource.BWB, Resource.DIBS, Resource.WBF]
-
-
-class Form(BaseModel):
-    orth: Optional[str] = ""
-    n: Optional[str] = None
-    type_: str = Field(alias="type")
-    form: Optional[list["Form"]] = []
+CitationType = Literal["example", "constructed", "attested", "corpus_example"]
 
 
 class Citation(AnnotatedTextData):
-    type_: str = Field(alias="type")
+    type: CitationType
 
 
 class Sense(BaseModel):
-    n: Optional[str] = None
-    def_: Optional[AnnotatedTextData] = Field(alias="def", default=None)
-    sense: list["Sense"] = []
-    cit: Optional[list[Citation]] = []
-    usg: Optional[list[dict]] = []
-    source_id: Optional[str] = Field(alias="sourceId", default=None)
-    entry: Optional[list[dict]] = []
-
-
-class EtymologySegment(BaseModel):
-    type_: str = Field(alias="type")
-    content: RichTextField
-
-
-class Etymology(BaseModel):
-    content: Optional[list[EtymologySegment]] = []
-    ref: Optional[list[dict]] = []
-    note: Optional[list[dict]] = []
-
-
-class GrammarFeature(BaseModel):
-    text: str
-    type_: str = Field(alias="type")
-
-
-class GrammarGroup(BaseModel):
-    gram: list[GrammarFeature]
-
-
-class BiblItem(BaseModel):
-    note: Optional[list[dict]] = []
-    title: dict
-    bibl_scope: dict = Field(alias="biblScope")
-
-
-class ListBibl(BaseModel):
-    bibl: Optional[list] = []
-    head: str
-    type_: str = Field(alias="type")
+    label: str | None = None
+    definition: AnnotatedTextData
+    senses: list["Sense"] = []
+    citations: list[Citation] = []
+    source_id: str | None = None
 
 
 class MediaFile(BaseModel):
@@ -81,18 +29,23 @@ class MediaFile(BaseModel):
     license: str
 
 
-class CrossReference(BaseModel):
-    ref: Optional[list] = []
-    type_: Optional[str] = Field(alias="type")
-    subtype: Optional[str] = None
+class GrammaticalFeature(BaseModel):
+    value: str | None = None
+    normalized: str | None = None
 
 
-class GrammaticalFeatures:
-    gender: Optional[str] = None
-    pos: Optional[str] = None
-    number: Optional[str] = None
-    normalized_pos: Optional[str] = Field(alias="nPos", default=None)
-    normalized_gender: Optional[str] = Field(alias="nGender", default=None)
+class Grammar(BaseModel):
+    pos: GrammaticalFeature = Field(default_factory=GrammaticalFeature)
+    gender: GrammaticalFeature = Field(default_factory=GrammaticalFeature)
+    number: GrammaticalFeature = Field(default_factory=GrammaticalFeature)
+
+
+class EntryMeta(BaseModel):
+    source: Source
+    source_id: str | None = None
+    source_url: str | None = None
+    original_source: str | None = None
+    retrieved_at: date | None = None
 
 
 class Headword(BaseModel):
@@ -100,40 +53,29 @@ class Headword(BaseModel):
     index: int
 
 
-class Entry(BaseModel, GrammaticalFeatures):
+class Entry(BaseModel):
     headword: Headword
-    lex_id: str = Field(alias="lexId")
-    retrieved_at: Optional[date] | None = Field(alias="retrievedAt", default=None)
-    uploaded_at: Optional[date] | None = Field(alias="uploadedAt", default=None)
-    source_id: Optional[str] = Field(alias="sourceId", default=None)
-    source: Resource
-    original_source: Optional[str] = Field(alias="originalSource", default=None)
-    source_url: Optional[str] = Field(alias="sourceUrl", default=None)
-    index_letter: str = Field(
-        alias="indexLetter", min_length=1, max_length=1, default="#"
-    )
-    variants: list[str]
-    flat_senses: Optional[list[Sense]] = Field(alias="flatSenses", default=[])
-    etym: Optional[AnnotatedTextData] = None
-    sense: Optional[list[Sense]] = []
-    xml_lang: str = Field(alias="xml:lang")
-    list_bibl: Optional[ListBibl] = Field(alias="listBibl", default=None)
-    xr: Optional[list[CrossReference]] = []
-    family: list[str] | None = None
-    derivations: list[AnnotatedTextData] | None = []
-    compounds: list[AnnotatedTextData] | None = []
-    additional_info_type_available: Optional[list[str]] = Field(
-        alias="additionalInfoTypeAvailable", default=[]
-    )
-    cit: Optional[list[Citation]] = []
-    media_files: Optional[list[MediaFile]] = Field(alias="mediaFiles", default=[])
+    grammar: Grammar
+    lex_id: str
+    meta: EntryMeta
+    index_letter: str = Field(min_length=1, max_length=1, default="#")
+    variants: list[str] = []
+    etymology: AnnotatedTextData | None = None
+    senses: list[Sense] = []
+    language: str
+    family: list[AnnotatedTextData] = []
+    derivations: list[AnnotatedTextData] = []
+    compounds: list[AnnotatedTextData] = []
+    additional_info_types: list[str] = []
+    citations: list[Citation] = []
+    media_files: list[MediaFile] = []
 
 
 class EntryList(BaseModel):
     items: list[Entry]
     total: int
     page: int
-    items_per_page: int = Field(alias="itemsPerPage")
+    items_per_page: int
 
 
 class KeywordListItem(BaseModel):
@@ -144,4 +86,4 @@ class KeywordList(BaseModel):
     items: list[KeywordListItem]
     total: int
     page: int
-    items_per_page: int = Field(alias="itemsPerPage")
+    items_per_page: int

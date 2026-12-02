@@ -23,11 +23,11 @@ It supports the following fields, as specified in the Lexoterm-Lemma-Kopfdaten-M
 
 ## Umfang: Basis
 - Grammatik-Angaben: Wortart, [kein Numerus], Genus:
-      def pos, def gender; gender wird zudem in postprocess normalisiert zu nGender
+      def pos, def gender; beides wird in postprocess zu grammar gruppiert, gender dabei normalisiert
 - Erste Bedeutung, Hauptbedeutung oder Anrisstext davon:
       def transform_sense, dort ggf. nur die erste ausgeben
 - Anzahl der vorhandenen Bedeutungen:
-      möglich über len(flat_senses)
+      möglich über die (verschachtelten) senses
 - Sachgruppe:
       nicht vorhanden, da DWDS keine Sachgruppen angibt
 - Liste weiterer vorhandener Rubriken, z.B.: Etymologie, Synonyme, Komposita, etc. (aber ohne deren Inhalte):
