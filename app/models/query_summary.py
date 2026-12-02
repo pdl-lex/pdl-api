@@ -1,5 +1,6 @@
 from app.models.base import BaseModel
-from app.models.entry import EntryMeta, Grammar, Headword, Source
+from app.models.entry import EntryMeta, Grammar, Headword
+from app.models.source import Source
 
 
 class LemmaInfo(BaseModel):

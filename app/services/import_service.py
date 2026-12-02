@@ -12,7 +12,8 @@ from pydash import omit
 from pymongo import ASCENDING, IndexModel, MongoClient
 from unidecode import unidecode
 
-from app.models.entry import BDO_RESOURCES, Entry, Resource
+from app.models.entry import Entry
+from app.models.source import BDO_SOURCES, Resource
 
 load_dotenv()
 
@@ -68,7 +69,7 @@ class ImportService:
     def _drop_entries(self, resource: Resource):
         if resource == Resource.BDO:
             self.entries.delete_many(
-                {"meta.source": {"$in": [r.value for r in BDO_RESOURCES]}}
+                {"meta.source": {"$in": [s.value for s in BDO_SOURCES]}}
             )
         else:
             self.entries.delete_many({"meta.source": resource.value})

@@ -1,32 +1,11 @@
 from datetime import date
-from enum import Enum
 from typing import Literal
 
 from pydantic import Field
 
 from app.models.annotated_text import AnnotatedTextData
 from app.models.base import BaseModel
-
-
-class Resource(Enum):
-    BDO = "bdo"
-    BWB = "bwb"
-    DIBS = "dibs"
-    WBF = "wbf"
-    DWDS = "dwds"
-    AWB = "awb"
-
-
-class Source(Enum):
-    BWB = "bwb"
-    DIBS = "dibs"
-    WBF = "wbf"
-    DWDS = "dwds"
-    AWB = "awb"
-
-
-BDO_RESOURCES = [Source.BWB, Source.DIBS, Source.WBF]
-
+from app.models.source import Source
 
 CitationType = Literal["example", "constructed", "attested", "corpus_example"]
 
