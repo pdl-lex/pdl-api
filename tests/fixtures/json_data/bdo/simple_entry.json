@@ -8,7 +8,12 @@
           "end": 8,
           "text": "Bannwald",
           "type": "crossref",
-          "target": "/search?lemma=bwb__Bannwald",
+          "target": {
+            "source": "bwb",
+            "sourceId": "bwb__Bannwald",
+            "lemma": null,
+            "senseId": null
+          },
           "variant": null,
           "missing": false
         }
@@ -22,7 +27,12 @@
           "end": 10,
           "text": "Woidmanndl",
           "type": "crossref",
-          "target": "/search?lemma=bwb__Woidmanndl",
+          "target": {
+            "source": "bwb",
+            "sourceId": "bwb__Woidmanndl",
+            "lemma": null,
+            "senseId": null
+          },
           "variant": null,
           "missing": false
         }
@@ -38,7 +48,12 @@
         "end": 20,
         "text": "walth",
         "type": "crossref",
-        "target": "/search?lemma=bwb__walth",
+        "target": {
+          "source": "bwb",
+          "sourceId": "bwb__walth",
+          "lemma": null,
+          "senseId": null
+        },
         "variant": "arrow",
         "missing": false
       }

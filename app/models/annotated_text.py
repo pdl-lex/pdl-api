@@ -3,6 +3,7 @@ from typing import Annotated, Literal
 from pydantic import Field
 
 from app.models.base import BaseModel
+from app.models.source import Source
 
 
 class BaseAnnotationSpan(BaseModel):
@@ -28,8 +29,16 @@ class LinkAnnotationSpan(BaseAnnotationSpan):
     target: str
 
 
-class CrossRefAnnotationSpan(LinkAnnotationSpan):
+class CrossRefTarget(BaseModel):
+    source: Source
+    source_id: str | None = None
+    lemma: str | None = None
+    sense_id: str | None = None
+
+
+class CrossRefAnnotationSpan(BaseAnnotationSpan):
     type: Literal["crossref"]
+    target: CrossRefTarget | None = None
     variant: Literal["arrow"] | None = None
     missing: bool = False
 

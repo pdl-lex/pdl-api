@@ -18,14 +18,14 @@ def assert_offsets_match(result: dict) -> None:
     "xml,expected",
     [
         (
-            '<e>A <verweis verweis-typ="siehe" ziel="x" ziel-typ="Lemma">foo</verweis>'
-            ' B <verweis verweis-typ="vgl." ziel="y" ziel-typ="Lemma">bar</verweis>.</e>',
+            '<e>A <verweis verweis-typ="siehe" ziel="bwb__x" ziel-typ="Lemma">foo</verweis>'
+            ' B <verweis verweis-typ="vgl." ziel="bwb__y" ziel-typ="Lemma">bar</verweis>.</e>',
             "A siehe foo B vgl. bar.",
         ),
         (
-            '<e><verweis verweis-typ="Pfeil" ziel="x_1" ziel-typ="Bedeutung">'
+            '<e><verweis verweis-typ="Pfeil" ziel="bwb__x_1" ziel-typ="Bedeutung">'
             '<lemma-referenz vollform="unten">u.</lemma-referenz>1</verweis> und '
-            '<verweis verweis-typ="siehe" ziel="y" ziel-typ="Lemma">weg</verweis></e>',
+            '<verweis verweis-typ="siehe" ziel="bwb__y" ziel-typ="Lemma">weg</verweis></e>',
             "unten, Bed. 1 und siehe weg",
         ),
     ],
@@ -39,7 +39,7 @@ def test_crossref_prefixes_follow_earlier_insertions(xml, expected):
 
 def test_expanded_lemma_keeps_homograph_index():
     result = serialize(
-        '<e>(wie <verweis verweis-typ="Pfeil" ziel="blechen2_4" ziel-typ="Bedeutung">'
+        '<e>(wie <verweis verweis-typ="Pfeil" ziel="bwb__blechen2_4" ziel-typ="Bedeutung">'
         '<lemma-referenz vollform="blechen">b.<hoch>2</hoch>\n</lemma-referenz>4'
         "</verweis>)</e>"
     )
@@ -54,6 +54,62 @@ def test_expanded_lemma_keeps_homograph_index():
     }
     assert superscript in result["annotations"]
     assert_offsets_match(result)
+
+
+def crossref_target(xml: str) -> dict | None:
+    (annotation,) = [
+        a for a in serialize(xml)["annotations"] if a["type"] == "crossref"
+    ]
+    return annotation["target"]
+
+
+@pytest.mark.parametrize(
+    "xml,expected",
+    [
+        (
+            '<e><verweis ziel="bwb__Wald" ziel-typ="Lemma">Wald</verweis></e>',
+            {"source": "bwb", "sourceId": "bwb__Wald", "lemma": None, "senseId": None},
+        ),
+        (
+            '<e><verweis ziel="bwb__Wald_2" ziel-typ="Bedeutung">Wald</verweis></e>',
+            {
+                "source": "bwb",
+                "sourceId": "bwb__Wald",
+                "lemma": None,
+                "senseId": "bwb__Wald_2",
+            },
+        ),
+        (
+            '<e><verweis ziel="dibs__Lauger" ziel-typ="intern">Lauger</verweis></e>',
+            {
+                "source": "dibs",
+                "sourceId": "dibs__Lauger",
+                "lemma": None,
+                "senseId": None,
+            },
+        ),
+        ('<e><verweis ziel-typ="Lemma">Wald</verweis></e>', None),
+        ('<e><verweis ziel="Wald" ziel-typ="unbekannt">Wald</verweis></e>', None),
+    ],
+)
+def test_crossref_targets(xml, expected):
+    assert crossref_target(xml) == expected
+
+
+def test_lemma_target_takes_source_from_entry():
+    article = ET.fromstring(
+        '<artikel wb="wbf"><e><verweis ziel="oh" ziel-typ="Lemma">oh</verweis></e>'
+        "</artikel>"
+    )
+
+    result = BdoMixedContentTransformer.load_xml(article.find("e")).serialize()
+
+    assert result["annotations"][0]["target"] == {
+        "source": "wbf",
+        "sourceId": None,
+        "lemma": "oh",
+        "senseId": None,
+    }
 
 
 def bibrefs(result: dict) -> dict[str, dict]:
