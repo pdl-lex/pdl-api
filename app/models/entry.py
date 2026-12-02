@@ -59,7 +59,7 @@ class Entry(BaseModel):
     lex_id: str
     meta: EntryMeta
     index_letter: str = Field(min_length=1, max_length=1, default="#")
-    variants: list[str]
+    variants: list[str] = []
     etymology: AnnotatedTextData | None = None
     senses: list[Sense] = []
     language: str

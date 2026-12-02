@@ -1,7 +1,6 @@
-from typing import Annotated, Optional, Union
+from typing import Annotated, Literal
 
 from pydantic import Field
-from typing_extensions import Literal
 
 from app.models.base import BaseModel
 
@@ -19,9 +18,9 @@ class TextAnnotationSpan(BaseAnnotationSpan):
 
 class BibRefAnnotationSpan(BaseAnnotationSpan):
     type: Literal["bibref"]
-    bib_id: Optional[str]
-    full_reference: Optional["AnnotatedTextData"] = None
-    bibliography_url: Optional[str] = None
+    bib_id: str
+    full_reference: "AnnotatedTextData | None" = None
+    bibliography_url: str | None = None
 
 
 class LinkAnnotationSpan(BaseAnnotationSpan):
@@ -31,8 +30,8 @@ class LinkAnnotationSpan(BaseAnnotationSpan):
 
 class CrossRefAnnotationSpan(LinkAnnotationSpan):
     type: Literal["crossref"]
-    variant: Optional[str] = None
-    missing: Optional[bool] = False
+    variant: Literal["arrow"] | None = None
+    missing: bool = False
 
 
 class XmlAttributeSpan(BaseAnnotationSpan):
@@ -43,13 +42,11 @@ class XmlAttributeSpan(BaseAnnotationSpan):
 
 
 AnnotationSpan = Annotated[
-    Union[
-        TextAnnotationSpan,
-        BibRefAnnotationSpan,
-        CrossRefAnnotationSpan,
-        LinkAnnotationSpan,
-        XmlAttributeSpan,
-    ],
+    TextAnnotationSpan
+    | BibRefAnnotationSpan
+    | CrossRefAnnotationSpan
+    | LinkAnnotationSpan
+    | XmlAttributeSpan,
     Field(discriminator="type"),
 ]
 
