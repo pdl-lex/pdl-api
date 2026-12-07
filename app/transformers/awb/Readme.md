@@ -9,19 +9,16 @@ https://cloud.saw-leipzig.de/s/3bdGE2r49M6yPFR
 It is TEI-P5 (not Lex-0), created by the TCDH as the result of the retro-digitization. Each file contains only the `<entry>` container, without the surrounding TEI structure. The SAW is working on deeper markup and possibly a Lex-0 version.
 
 ### Folder layout
-- `raw/`: original XML as delivered (gitignored)
-- `data/`: preprocessed XML, input for the transformer (gitignored)
+
+- `raw/`: original XML as delivered, input for the transformer (gitignored)
 - `output/`: transformer output (gitignored)
 - `entity_mapping.csv`: Unicode mapping for the TCDH-specific entities
 - `gender_mapping.csv`, `pos_mapping.csv`: normalization of gender and POS
 
-
-### Preprocess, Run & Validate
+### Run & Validate
 
 ```bash
-uv run python -m app.transformers.awb.preprocess
-
-uv run python -m app.transformers.lex_transformer awb -p app/transformers/awb/data -o app/transformers/awb/output/output.jsonl
+uv run python -m app.transformers.lex_transformer awb -p app/transformers/awb/raw -o app/transformers/awb/output/output.jsonl
 
 uv run python -m app.transformers.lex_validator app/transformers/awb/output/output.jsonl
 ```
