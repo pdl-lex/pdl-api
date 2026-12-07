@@ -69,7 +69,7 @@ def _process_single_file(
     result["lexId"] = lex_id
 
     if retrieved_at is not None:
-        result["retrievedAt"] = retrieved_at.isoformat()
+        result["meta"]["retrievedAt"] = retrieved_at.isoformat()
 
     return result, [(lex_id, message) for message in messages]
 

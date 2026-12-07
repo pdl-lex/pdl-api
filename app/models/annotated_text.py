@@ -1,9 +1,9 @@
-from typing import Annotated, Optional, Union
+from typing import Annotated, Literal
 
 from pydantic import Field
-from typing_extensions import Literal
 
 from app.models.base import BaseModel
+from app.models.source import Source
 
 
 class BaseAnnotationSpan(BaseModel):
@@ -19,11 +19,9 @@ class TextAnnotationSpan(BaseAnnotationSpan):
 
 class BibRefAnnotationSpan(BaseAnnotationSpan):
     type: Literal["bibref"]
-    bib_id: Optional[str] = Field(alias="bibId")
-    full_reference: Optional["AnnotatedTextData"] = Field(
-        alias="fullReference", default=None
-    )
-    bibliography_url: Optional[str] = Field(alias="bibliographyUrl", default=None)
+    bib_id: str
+    full_reference: "AnnotatedTextData | None" = None
+    bibliography_url: str | None = None
 
 
 class LinkAnnotationSpan(BaseAnnotationSpan):
@@ -31,27 +29,33 @@ class LinkAnnotationSpan(BaseAnnotationSpan):
     target: str
 
 
-class CrossRefAnnotationSpan(LinkAnnotationSpan):
+class CrossRefTarget(BaseModel):
+    source: Source
+    source_id: str | None = None
+    lemma: str | None = None
+    sense_id: str | None = None
+
+
+class CrossRefAnnotationSpan(BaseAnnotationSpan):
     type: Literal["crossref"]
-    variant: Optional[str] = None
-    missing: Optional[bool] = False
+    target: CrossRefTarget | None = None
+    variant: Literal["arrow"] | None = None
+    missing: bool = False
 
 
 class XmlAttributeSpan(BaseAnnotationSpan):
     type: Literal["xmlattribute"]
-    from_tag: str = Field(alias="fromTag")
-    from_attribute: str = Field(alias="fromAttribute")
+    from_tag: str
+    from_attribute: str
     value: str
 
 
 AnnotationSpan = Annotated[
-    Union[
-        TextAnnotationSpan,
-        BibRefAnnotationSpan,
-        CrossRefAnnotationSpan,
-        LinkAnnotationSpan,
-        XmlAttributeSpan,
-    ],
+    TextAnnotationSpan
+    | BibRefAnnotationSpan
+    | CrossRefAnnotationSpan
+    | LinkAnnotationSpan
+    | XmlAttributeSpan,
     Field(discriminator="type"),
 ]
 

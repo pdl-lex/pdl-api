@@ -1,25 +1,22 @@
-from typing import Optional
-
-from pydantic import Field
-
 from app.models.base import BaseModel
-from app.models.entry import GrammaticalFeatures, Headword, Resource
+from app.models.entry import EntryMeta, Grammar, Headword
+from app.models.source import Source
 
 
-class LemmaInfo(BaseModel, GrammaticalFeatures):
+class LemmaInfo(BaseModel):
     headword: Headword
-    source_id: str = Field(alias="sourceId")
-    lex_id: str = Field(alias="lexId")
-    source: Resource
-    main_senses: Optional[list[str]] = Field(alias="mainSenses", default=[])
+    grammar: Grammar
+    lex_id: str
+    meta: EntryMeta
+    main_senses: list[str] = []
 
 
 class ResourceCount(BaseModel):
-    source: Resource
+    source: Source
     count: int
 
 
 class QuerySummary(BaseModel):
     total: int
-    counts_by_resource: list[ResourceCount] = Field(alias="countsByResource")
+    counts_by_resource: list[ResourceCount]
     items: list[LemmaInfo] = []

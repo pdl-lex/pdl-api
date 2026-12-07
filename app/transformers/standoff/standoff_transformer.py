@@ -128,7 +128,7 @@ class StandoffTransformer:
                 logger.warning("Skipping span %s: %r", span.span_id, err)
                 continue
             if result is not None:
-                serialized_spans.append(result.model_dump(by_alias=True))
+                serialized_spans.append(result.model_dump(mode="json", by_alias=True))
 
         return serialized_spans
 

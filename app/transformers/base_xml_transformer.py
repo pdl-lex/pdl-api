@@ -1,12 +1,9 @@
 import re
-from collections import Counter
 from functools import wraps
 from pathlib import Path
 from typing import Any, Callable, Optional
 
 import lxml.etree as ET  # noqa: N812
-from pydash import omit
-from unidecode import unidecode
 
 
 class TransformationError(ValueError):
@@ -21,16 +18,13 @@ def extract_text(node) -> str | None:
     return " ".join(re.split(r"\s+", raw_text))
 
 
-def flatten_senses(senses: list):
-    flat_senses = []
-
-    for sense in senses:
-        flat_senses.append(omit(sense, "sense"))
-        flat_senses.extend(
-            [] if sense is None else flatten_senses(sense.get("sense", []))
-        )
-
-    return flat_senses
+def grammatical_feature(
+    value: str | None, mapping: dict[str, str] | None = None
+) -> dict:
+    return {
+        "value": value,
+        "normalized": None if mapping is None else mapping.get(value),
+    }
 
 
 def assign_missing_sense_ids(
@@ -41,11 +35,19 @@ def assign_missing_sense_ids(
         sense_path = (*path, position)
         if sense.get("sourceId") is None and entry_id is not None:
             sense["sourceId"] = f"{entry_id}/sense/{'.'.join(map(str, sense_path))}"
-        assign_missing_sense_ids(sense.get("sense", []), entry_id, sense_path)
+        assign_missing_sense_ids(sense.get("senses", []), entry_id, sense_path)
 
 
 class BaseXmlTransformer:
-    def _prepare_tree(self, root):
+    def load_tree(self, filepath: Path) -> ET._ElementTree:
+        """Hook for subclasses whose source files need cleanup before they can be parsed.
+
+        Override this method to fix up the raw file content, e.g. resolve
+        undeclared entities, before handing it to the XML parser.
+        """
+        return ET.parse(filepath)
+
+    def prepare_tree(self, root):
         """Hook for subclasses to modify the parsed tree before extraction.
 
         Override this method to strip namespaces, normalize elements,
@@ -62,8 +64,8 @@ class BaseXmlTransformer:
     def transform(self, filepath: Path, element: Optional[ET._Element] = None) -> dict:
         """Extract all fields marked with @xpath decorator."""
         result = {}
-        self.tree = ET.parse(filepath)
-        self.root = self._prepare_tree(self.tree.getroot())
+        self.tree = self.load_tree(filepath)
+        self.root = self.prepare_tree(self.tree.getroot())
 
         for attr_name in dir(self):
             attr = getattr(self, attr_name)

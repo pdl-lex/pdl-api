@@ -8,10 +8,12 @@ from typing import Iterable
 
 from dotenv import load_dotenv
 from pydantic import ValidationError
+from pydash import omit
 from pymongo import ASCENDING, IndexModel, MongoClient
 from unidecode import unidecode
 
-from app.models.entry import BDO_RESOURCES, Entry, Resource
+from app.models.entry import Entry
+from app.models.source import BDO_SOURCES, Resource
 
 load_dotenv()
 
@@ -19,22 +21,33 @@ ALPHABET = set(ascii_uppercase) | {"-"}
 
 fulltext_search_fields = [
     {"key": "headword.lemma", "weight": 10},
-    {"key": "flatSenses.def.text", "weight": 1},
-    {"key": "flatSenses.cit.quote", "weight": 1},
-    {"key": "etym.text", "weight": 1},
-    {"key": "family", "weight": 1},
+    {"key": "flatSenses.definition.text", "weight": 1},
+    {"key": "flatSenses.citations.text", "weight": 1},
+    {"key": "etymology.text", "weight": 1},
+    {"key": "family.text", "weight": 1},
     {"key": "derivations.text", "weight": 1},
 ]
 index_fields = [
-    "source",
-    "sourceId",
+    "meta.source",
+    "meta.sourceId",
     "lexId",
     "indexLetter",
     "headword.lemma",
-    "pos",
-    "gender",
-    "number",
+    "grammar.pos.value",
+    "grammar.pos.normalized",
+    "grammar.gender.value",
+    "grammar.number.value",
 ]
+
+
+def flatten_senses(senses: list[dict]) -> list[dict]:
+    flat_senses = []
+
+    for sense in senses:
+        flat_senses.append(omit(sense, "senses"))
+        flat_senses.extend(flatten_senses(sense.get("senses", [])))
+
+    return flat_senses
 
 
 def batched(iterable, n):
@@ -56,10 +69,10 @@ class ImportService:
     def _drop_entries(self, resource: Resource):
         if resource == Resource.BDO:
             self.entries.delete_many(
-                {"source": {"$in": [r.value for r in BDO_RESOURCES]}}
+                {"meta.source": {"$in": [s.value for s in BDO_SOURCES]}}
             )
         else:
-            self.entries.delete_many({"source": resource.value})
+            self.entries.delete_many({"meta.source": resource.value})
         self.entries.drop_indexes()
 
     def create_indexes(self, drop=False):
@@ -104,6 +117,7 @@ class ImportService:
                         "indexLetter": self._extract_index_letter(
                             entry["headword"]["lemma"]
                         ),
+                        "flatSenses": flatten_senses(entry.get("senses", [])),
                     }
                     for entry in batch
                     if ensure_valid(entry)

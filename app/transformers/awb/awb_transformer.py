@@ -3,10 +3,15 @@
 import csv
 from pathlib import Path
 
+import lxml.etree as ET  # noqa: N812
+
+from app.transformers.awb.entities import load_mapping, replace_entities
 from app.transformers.base_xml_transformer import (
     BaseXmlTransformer,
+    TransformationError,
+    assign_missing_sense_ids,
     extract_text,
-    flatten_senses,
+    grammatical_feature,
     xpath,
 )
 
@@ -25,6 +30,8 @@ pos_map_path = Path(__file__).parent / "pos_mapping.csv"
 with open(pos_map_path, newline="", encoding="utf-8") as csvfile:
     reader = csv.DictReader(csvfile)
     POS_MAPPING = {row["awb_tag"]: row["normalized"] for row in reader}
+
+ENTITY_MAPPING = load_mapping()
 
 
 # --- Sense extraction chain (module-level, matches BDO pattern) ---
@@ -73,14 +80,14 @@ def transform_sense(node):
     """Transform a meaning block into a sense dict with definition, citation text, and recursively nested sub-senses."""
     definition, citation = split_sense_text(node)
     return {
-        "def": {"text": definition, "annotations": []},
+        "definition": {"text": definition, "annotations": []},
         "sourceId": node.get("value"),
-        "n": node.get("n"),
-        "sense": [
+        "label": node.get("n"),
+        "senses": [
             transform_sense(subsense)
             for subsense in node.findall("sense[@ana='bedeutungsblock']")
         ],
-        "cit": (
+        "citations": (
             [{"text": citation, "type": "attested", "annotations": []}]
             if citation
             else []
@@ -92,6 +99,17 @@ def transform_sense(node):
 
 
 class AwbXmlTransformer(BaseXmlTransformer):
+    def load_tree(self, filepath: Path) -> ET._ElementTree:
+        text, unknown = replace_entities(
+            filepath.read_text(encoding="utf-8"), ENTITY_MAPPING
+        )
+        if unknown:
+            raise TransformationError(
+                f"Unknown entities in {filepath}: {', '.join(sorted(unknown))}; "
+                "add them to entity_mapping.csv"
+            )
+        return ET.ElementTree(ET.fromstring(text.encode("utf-8")))
+
     # --- @xpath field extractors ---
 
     @xpath("form[@type='headword']/form[@type='lemma']", default=None)
@@ -112,7 +130,7 @@ class AwbXmlTransformer(BaseXmlTransformer):
         return id_
 
     @xpath("sense[@ana='bedeutungsblock']", default=[], multiple=True)
-    def sense(self, senses):
+    def senses(self, senses):
         return [transform_sense(sense) for sense in senses]
 
     @xpath("form[@type='headword']/form[@type='lemma']/@n")
@@ -156,14 +174,20 @@ class AwbXmlTransformer(BaseXmlTransformer):
     # --- Postprocess ---
 
     def postprocess(self, data, _element):
-        """Enrich the transformed entry with flat senses, gender mapping, and additional metadata."""
-        data["xml:lang"] = "DE"
-        data["source"] = "awb"
-        flat_senses = flatten_senses(data.get("sense", []))
-        data["flatSenses"] = flat_senses
-        data["sourceUrl"] = self._build_source_url(data.get("sourceId"))
-        data["nGender"] = GENDER_MAPPING.get(data.get("gender"))
-        data["nPos"] = POS_MAPPING.get(data.get("pos"))
-        data["additionalInfoTypeAvailable"] = self._detect_additional_info_types()
+        """Enrich the transformed entry with metadata, grammar, and additional info types."""
+        data["language"] = "de"
+        source_id = data.pop("sourceId")
+        data["meta"] = {
+            "source": "awb",
+            "sourceId": source_id,
+            "sourceUrl": self._build_source_url(source_id),
+        }
+        assign_missing_sense_ids(data.get("senses", []), source_id)
+        data["grammar"] = {
+            "pos": grammatical_feature(data.pop("pos"), POS_MAPPING),
+            "gender": grammatical_feature(data.pop("gender"), GENDER_MAPPING),
+            "number": grammatical_feature(None),
+        }
+        data["additionalInfoTypes"] = self._detect_additional_info_types()
 
         return data
