@@ -4,7 +4,6 @@ from pathlib import Path
 from typing import Any, Callable, Optional
 
 import lxml.etree as ET  # noqa: N812
-from unidecode import unidecode
 
 
 class TransformationError(ValueError):

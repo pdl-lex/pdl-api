@@ -4,8 +4,6 @@ import csv
 from pathlib import Path
 from urllib.parse import quote
 
-from pydash import omit
-
 from app.transformers.base_xml_transformer import (
     BaseXmlTransformer,
     assign_missing_sense_ids,
