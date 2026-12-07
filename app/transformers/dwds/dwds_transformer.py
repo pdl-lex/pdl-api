@@ -166,7 +166,7 @@ def transform_sense(node):
 class DwdsXmlTransformer(BaseXmlTransformer):
     # --- Tree preparation ---
 
-    def _prepare_tree(self, root):
+    def prepare_tree(self, root):
         """
         Remove namespaces and processing instructions from the XML tree to simplify XPath queries and clean up editor artifacts.
         """
