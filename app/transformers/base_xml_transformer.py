@@ -41,7 +41,15 @@ def assign_missing_sense_ids(
 
 
 class BaseXmlTransformer:
-    def _prepare_tree(self, root):
+    def load_tree(self, filepath: Path) -> ET._ElementTree:
+        """Hook for subclasses whose source files need cleanup before they can be parsed.
+
+        Override this method to fix up the raw file content, e.g. resolve
+        undeclared entities, before handing it to the XML parser.
+        """
+        return ET.parse(filepath)
+
+    def prepare_tree(self, root):
         """Hook for subclasses to modify the parsed tree before extraction.
 
         Override this method to strip namespaces, normalize elements,
@@ -58,8 +66,8 @@ class BaseXmlTransformer:
     def transform(self, filepath: Path, element: Optional[ET._Element] = None) -> dict:
         """Extract all fields marked with @xpath decorator."""
         result = {}
-        self.tree = ET.parse(filepath)
-        self.root = self._prepare_tree(self.tree.getroot())
+        self.tree = self.load_tree(filepath)
+        self.root = self.prepare_tree(self.tree.getroot())
 
         for attr_name in dir(self):
             attr = getattr(self, attr_name)
