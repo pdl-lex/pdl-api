@@ -9,6 +9,7 @@ from app.models.entry import Entry, EntryList
 from app.models.query_summary import QuerySummary
 
 EXCLUDED_FIELDS = {"_id": False, "flatSenses": False}
+QUERY_TIMEOUT_MS = 15_000
 
 
 def build_lemma_query(lemma: str) -> dict:
@@ -97,7 +98,7 @@ class QueryService:
             *item_pagination(page, results_per_page),
         ]
 
-        return next(self.entries.aggregate(pipeline))
+        return next(self.entries.aggregate(pipeline, maxTimeMS=QUERY_TIMEOUT_MS))
 
     def query_summary(
         self,
@@ -164,7 +165,7 @@ class QueryService:
             {"$addFields": {"total": {"$ifNull": [{"$first": "$total.count"}, 0]}}},
         ]
 
-        return next(self.entries.aggregate(pipeline))
+        return next(self.entries.aggregate(pipeline, maxTimeMS=QUERY_TIMEOUT_MS))
 
     def fetch_lemma_display(self, lemma_id: str) -> Entry:
         result = self.entries.find_one({"lexId": lemma_id}, projection=EXCLUDED_FIELDS)
@@ -188,5 +189,6 @@ class QueryService:
                 *item_pagination(page, results_per_page),
             ],
             collation={"locale": "de"},
+            maxTimeMS=QUERY_TIMEOUT_MS,
         )
         return next(cursor)
