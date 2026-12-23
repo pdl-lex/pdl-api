@@ -3,12 +3,14 @@ import json
 import logging
 import os
 from contextlib import asynccontextmanager
-from typing import Optional
+from typing import Annotated, Optional
 
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, Header, HTTPException, Query, UploadFile
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
+from pymongo.errors import ExecutionTimeout
+from starlette.datastructures import UploadFile
 
 from app.models.entry import Entry, EntryList, KeywordList
 from app.models.query_summary import QuerySummary
@@ -23,6 +25,10 @@ logger = logging.getLogger(__name__)
 
 
 API_KEY = os.environ["API_UPLOAD_KEY"]
+MAX_RESULTS_PER_PAGE = 100
+
+Page = Annotated[int, Query(ge=1)]
+ResultsPerPage = Annotated[int, Query(ge=1, le=MAX_RESULTS_PER_PAGE)]
 
 
 def verify_api_key(x_api_key: str = Header(...)):
@@ -58,6 +64,12 @@ def robots_txt() -> str:
     return "User-agent: *\nDisallow: /\n"
 
 
+@app.exception_handler(ExecutionTimeout)
+def handle_query_timeout(request: Request, exc: ExecutionTimeout) -> JSONResponse:
+    logger.warning(f"Query timed out: {request.url.path}")
+    return JSONResponse(status_code=503, content={"detail": "Query took too long"})
+
+
 @app.get("/lemma/{lemma_id:path}", tags=["Search"])
 def fetch_lemma_display_entry(lemma_id: str = "bwb__Datschi") -> Entry:
     return app.state.query_service.fetch_lemma_display(lemma_id)
@@ -72,8 +84,8 @@ def complex_search(
     resources: Optional[list[Source]] = Query(default=None),
     senses: Optional[str] = None,
     etymology: Optional[str] = None,
-    page: int = 1,
-    results_per_page: int = 10,
+    page: Page = 1,
+    results_per_page: ResultsPerPage = 10,
 ) -> EntryList:
     query_service: QueryService = app.state.query_service
 
@@ -99,8 +111,8 @@ def query_summary(
     resources: Optional[list[Source]] = Query(default=None),
     senses: Optional[str] = None,
     etymology: Optional[str] = None,
-    page: int = 1,
-    results_per_page: int = 10,
+    page: Page = 1,
+    results_per_page: ResultsPerPage = 10,
 ) -> QuerySummary:
     query_service: QueryService = app.state.query_service
 
@@ -119,8 +131,14 @@ def query_summary(
 
 @app.post("/upload", include_in_schema=False)
 async def upload(
-    file: UploadFile, resource: Resource, _api_key: str = Depends(verify_api_key)
+    request: Request, resource: Resource, _api_key: str = Depends(verify_api_key)
 ):
+    # A declared UploadFile parameter would be read before the API key is checked.
+    form = await request.form()
+    file = form.get("file")
+    if not isinstance(file, UploadFile):
+        raise HTTPException(status_code=422, detail="Missing file")
+
     logger.info(f"Starting {resource.value} update")
     import_service: ImportService = app.state.import_service
 
@@ -152,7 +170,7 @@ async def upload(
 
 @app.get("/keywords/{letter}", tags=["Search"])
 def get_by_letter(
-    letter: str | None, page: int = 1, results_per_page: int = 10
+    letter: str | None, page: Page = 1, results_per_page: ResultsPerPage = 10
 ) -> KeywordList:
     query_service: QueryService = app.state.query_service
 
